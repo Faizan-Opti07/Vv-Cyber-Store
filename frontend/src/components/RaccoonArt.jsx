@@ -31,11 +31,11 @@ function hairs(seed, count, cx, cy, rx, ry, length) {
   }
   return d;
 }
-const COAT_HAIR = { dark: hairs(7, 230, 100, 70, 74, 52, 7), pale: hairs(11, 230, 100, 76, 76, 54, 6) };
-const BROW_HAIR = hairs(23, 70, 68, 70, 24, 8, 6) + hairs(29, 70, 132, 70, 24, 8, 6);
-const CHEEK_HAIR = hairs(31, 90, 46, 111, 24, 12, 8) + hairs(37, 90, 154, 111, 24, 12, 8);
-const MASK_HAIR = hairs(41, 55, 66, 93, 24, 14, 5) + hairs(43, 55, 134, 93, 24, 14, 5);
-const MUZZLE_HAIR = hairs(47, 90, 100, 112, 21, 14, 4);
+const COAT_HAIR = { dark: hairs(7, 90, 100, 70, 74, 52, 7), pale: hairs(11, 90, 100, 76, 76, 54, 6) };
+const BROW_HAIR = hairs(23, 32, 68, 70, 24, 8, 6) + hairs(29, 32, 132, 70, 24, 8, 6);
+const CHEEK_HAIR = hairs(31, 40, 46, 111, 24, 12, 8) + hairs(37, 40, 154, 111, 24, 12, 8);
+const MASK_HAIR = hairs(41, 24, 66, 93, 24, 14, 5) + hairs(43, 24, 134, 93, 24, 14, 5);
+const MUZZLE_HAIR = hairs(47, 36, 100, 112, 21, 14, 4);
 const mix = (color, other, pct) => `color-mix(in srgb, ${color}, ${other} ${pct}%)`;
 
 // A round limb is a stack of strokes on one curve, each thinner, lighter and closer to the light.

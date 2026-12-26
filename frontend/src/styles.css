@@ -684,7 +684,6 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.05; letter-spacing: -0.03em; }
 .demo-note .dot { flex: none; }
 
 /* ============ Splash ============ */
-@property --hole { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
 .splash { position: fixed; inset: 0; z-index: 180; overflow: hidden; cursor: pointer; }
 .splash-sheet { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at center, #15180f 0%, #050604 62%); color: #fff; }
 .splash-inner { position: relative; display: grid; justify-items: center; width: min(560px, 100% - 3rem); }
@@ -703,17 +702,17 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.05; letter-spacing: -0.03em; }
 .splash-status { display: flex; justify-content: space-between; width: min(320px, 100%); margin: 0.7rem 0 0; font-family: var(--mono); font-size: 0.75rem; color: var(--muted-light); }
 .splash-skip { position: absolute; right: 1.5rem; bottom: 1.5rem; padding: 0.5rem 1rem; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 999px; background: none; color: rgba(255, 255, 255, 0.75); font-size: 0.82rem; }
 .splash-skip:hover { border-color: var(--acid); color: var(--acid); }
-.splash-wave { position: absolute; left: 50%; top: 50%; width: 100vmax; height: 100vmax; margin: -50vmax 0 0 -50vmax; border-radius: 50%; border: 3px solid var(--acid); box-shadow: 0 0 60px var(--acid), inset 0 0 60px rgba(38, 231, 255, 0.6); transform: scale(0); opacity: 0; }
+.splash-wave { position: absolute; left: 50%; top: 50%; width: 100vmax; height: 100vmax; margin: -50vmax 0 0 -50vmax; border-radius: 50%; border: 3px solid var(--acid); transform: scale(0); opacity: 0; }
 
 /* Exit: the logo is swallowed, then the hole grows and the store shows through it. */
 .splash.is-open { pointer-events: none; }
-.splash.is-open .splash-sheet { mask-image: radial-gradient(circle at center, transparent var(--hole), #000 calc(var(--hole) + 2px)); animation: splash-open 0.75s 0.35s cubic-bezier(0.7, 0, 0.6, 1) both; }
+.splash.is-open .splash-sheet { animation: splash-open 0.75s 0.35s cubic-bezier(0.7, 0, 0.6, 1) both; }
 .splash.is-open .splash-inner { animation: splash-swallow 0.4s cubic-bezier(0.6, 0, 1, 0.6) both; }
 .splash.is-open .splash-wave { animation: splash-wave 0.75s 0.35s cubic-bezier(0.7, 0, 0.6, 1) both; }
 @keyframes splash-logo { from { opacity: 0; transform: scale(0.2); } }
-@keyframes splash-letter { from { opacity: 0; transform: translate(calc(var(--from) * 60px), calc(var(--from) * 90px)) rotate(calc(var(--from) * 80deg)) scale(0.3); filter: blur(8px); } }
+@keyframes splash-letter { from { opacity: 0; transform: translate(calc(var(--from) * 60px), calc(var(--from) * 90px)) rotate(calc(var(--from) * 80deg)) scale(0.3); } }
 @keyframes splash-swallow { to { transform: scale(0) rotate(100deg); opacity: 0; } }
-@keyframes splash-open { from { --hole: 0px; } to { --hole: 75vmax; } }
+@keyframes splash-open { to { opacity: 0; transform: scale(1.12); } }
 @keyframes splash-wave { 0% { transform: scale(0); opacity: 1; } 80% { opacity: 0.9; } 100% { transform: scale(1.5); opacity: 0; } }
 
 /* ============ Starter kits, help, order tracking ============ */
@@ -776,7 +775,7 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.05; letter-spacing: -0.03em; }
 .rc-happy { stroke: #fff; stroke-width: 5; }
 .rc-mouth { stroke: #101116; stroke-width: 2.4; }
 .rc-hair, .rc-whisker, .rc-rim { fill: none; stroke-linecap: round; }
-.rc-hair { stroke-width: 1.1; }
+.rc-hair { stroke-width: 1.5; }
 .rc-whisker { stroke: #fff; stroke-width: 0.8; opacity: 0.75; }
 .rc-rim { stroke: var(--fur-light); stroke-width: 4; }
 

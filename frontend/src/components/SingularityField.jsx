@@ -31,7 +31,7 @@ export default function SingularityField({ count = 220, cx = 0.5, cy = 0.5, rush
       pace: 0.6 + Math.random() * 0.8,
     });
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       w = canvas.clientWidth;
       h = canvas.clientHeight;
       canvas.width = Math.round(w * dpr);

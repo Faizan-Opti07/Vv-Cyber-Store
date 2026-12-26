@@ -69,7 +69,7 @@ export default function Splash({ onDone }) {
   return (
     <div className={`splash is-${phase}`} onClick={open}>
       <div className="splash-sheet">
-        <SingularityField count={320} cy={0.42} rush={phase === 'open'} />
+        <SingularityField count={150} cy={0.42} rush={phase === 'open'} />
         <div className="splash-inner">
           <div className="splash-logo"><CyberLogo size={190} /></div>
           <p className="splash-word" role="img" aria-label="Void iz Vaccum">
