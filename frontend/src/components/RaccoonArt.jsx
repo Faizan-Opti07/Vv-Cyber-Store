@@ -2,19 +2,40 @@ import { memo, useId } from 'react';
 import { tailPaths } from '../raccoon/tail';
 
 /**
- * The raccoon drawing: a chubby baby raccoon, shaded like a soft 3D toy with the light coming from the
- * top left. Colours come from CSS variables (see coatVars) and every moving part carries a data-p name,
+ * The raccoon drawing: a small, furry, true-to-life raccoon face on a soft rounded body, with the light
+ * coming from the top left. Colours come from CSS variables (see coatVars) and every moving part carries a data-p name,
  * which is how the engine finds it. Without the engine it is a plain standing raccoon.
  */
 const TAIL = tailPaths();
-const HEAD = 'M100 24 C137 24 161 45 165 73 Q168 82 177 87 Q172 91 167 91 Q168 99 174 105 Q165 108 157 105 C146 123 126 131 100 131 C74 131 54 123 43 105 Q35 108 26 105 Q32 99 33 91 Q28 91 23 87 Q32 82 35 73 C39 45 63 24 100 24Z';
+// Wide face with shaggy cheek tufts, like a real raccoon.
+const HEAD = 'M100 26 C132 26 156 40 165 66 L176 70 L170 75 L184 86 L172 88 L183 102 L170 101 L176 114 L160 111 L162 121 L146 118 C134 128 119 133 100 133 C81 133 66 128 54 118 L38 121 L40 111 L24 114 L30 101 L17 102 L28 88 L16 86 L30 75 L24 70 L35 66 C44 40 68 26 100 26Z';
 const BODY = 'M100 112 C126 112 137 136 140 160 C144 187 130 199 100 199 C70 199 56 187 60 160 C63 136 74 112 100 112Z';
 const EARS = [
-  ['M42 60 C27 34 28 10 42 8 C59 7 79 22 88 40Z', 'M47 49 C38 33 38 20 46 19 C56 19 68 28 75 39Z'],
-  ['M158 60 C173 34 172 10 158 8 C141 7 121 22 112 40Z', 'M153 49 C162 33 162 20 154 19 C144 19 132 28 125 39Z'],
+  ['M38 66 C26 46 23 17 35 11 C48 5 72 21 82 40Z', 'M44 54 C36 40 34 23 41 20 C50 18 63 28 70 40Z'],
+  ['M162 66 C174 46 177 17 165 11 C152 5 128 21 118 40Z', 'M156 54 C164 40 166 23 159 20 C150 18 137 28 130 40Z'],
 ];
-const EYES = [71, 129];
-
+const EYES = [73, 127];
+// Short hairs combed away from the nose, so patches have furry edges. Seeded: the same drawing every time.
+function hairs(seed, count, cx, cy, rx, ry, length) {
+  let n = seed;
+  const rand = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  let d = '';
+  for (let i = 0; i < count; i++) {
+    const a = rand() * Math.PI * 2;
+    const r = Math.sqrt(rand());
+    const x = cx + Math.cos(a) * r * rx;
+    const y = cy + Math.sin(a) * r * ry;
+    const dist = Math.hypot(x - 100, y - 104) || 1;
+    const len = length * (0.6 + rand() * 0.8);
+    d += `M${x.toFixed(1)} ${y.toFixed(1)}l${(((x - 100) / dist) * len).toFixed(1)} ${(((y - 104) / dist) * len).toFixed(1)}`;
+  }
+  return d;
+}
+const COAT_HAIR = { dark: hairs(7, 230, 100, 70, 74, 52, 7), pale: hairs(11, 230, 100, 76, 76, 54, 6) };
+const BROW_HAIR = hairs(23, 70, 68, 70, 24, 8, 6) + hairs(29, 70, 132, 70, 24, 8, 6);
+const CHEEK_HAIR = hairs(31, 90, 46, 111, 24, 12, 8) + hairs(37, 90, 154, 111, 24, 12, 8);
+const MASK_HAIR = hairs(41, 55, 66, 93, 24, 14, 5) + hairs(43, 55, 134, 93, 24, 14, 5);
+const MUZZLE_HAIR = hairs(47, 90, 100, 112, 21, 14, 4);
 const mix = (color, other, pct) => `color-mix(in srgb, ${color}, ${other} ${pct}%)`;
 
 // A round limb is a stack of strokes on one curve, each thinner, lighter and closer to the light.
@@ -54,7 +75,7 @@ function RaccoonArt({ className = '' }) {
           <Stops list={[[0, '#c98a5a'], [0.3, '#7a4a2c'], [0.62, '#24150f'], [0.85, '#0b090c']]} />
         </radialGradient>
         <radialGradient id={`${id}earpink`} cx="0.5" cy="0.75" r="0.7">
-          <Stops list={[[0, '#ffb3c4'], [1, mix('var(--fur-dark)', '#e58aa0', 40)]]} />
+          <Stops list={[[0, mix('var(--fur-dark)', '#b98f8a', 45)], [1, 'var(--fur-dark)']]} />
         </radialGradient>
         <radialGradient id={`${id}soft`}><Stops list={[[0, '#000', 0.5], [1, '#000', 0]]} /></radialGradient>
         <radialGradient id={`${id}glow`}><Stops list={[[0, '#fff', 0.5], [1, '#fff', 0]]} /></radialGradient>
@@ -92,52 +113,56 @@ function RaccoonArt({ className = '' }) {
               {EARS.map(([outer, inner]) => (
                 <g key={outer}>
                   <path d={outer} fill={url('fur')} />
+                  <path d={outer} className="rc-rim" />
                   <path d={inner} fill={url('earpink')} />
                 </g>
               ))}
             </g>
             <path d={HEAD} fill={url('fur')} />
-
             <g clipPath={url('head')}>
               <g data-p="face">
-                {/* pale brows and cheeks, dark mask, forehead stripe */}
-                <path d="M94 82 C90 58 60 52 38 74 C24 90 26 112 50 122 C72 128 92 116 95 98Z M106 82 C110 58 140 52 162 74 C176 90 174 112 150 122 C128 128 108 116 105 98Z" fill={url('light')} />
-                <path d="M94 86 C88 66 64 62 45 80 C34 92 38 108 54 112 C74 115 92 104 95 95Z" fill={url('dark')} />
-                <path d="M106 86 C112 66 136 62 155 80 C166 92 162 108 146 112 C126 115 108 104 105 95Z" fill={url('dark')} />
-                <path d="M100 20 C107 40 106 60 102 74 H98 C94 60 93 40 100 20Z" className="rc-dark" opacity="0.55" />
-
+                {/* grizzled coat, white brows and cheeks, the drooping black mask and the forehead stripe */}
+                <path d={COAT_HAIR.dark} className="rc-hair" stroke="var(--fur-dark)" opacity="0.4" />
+                <path d={COAT_HAIR.pale} className="rc-hair" stroke="var(--fur-light)" opacity="0.5" />
+                <path d="M96 76 C86 58 60 56 44 72 L36 84 C50 76 74 76 94 92Z M104 76 C114 58 140 56 156 72 L164 84 C150 76 126 76 106 92Z" fill={url('light')} />
+                <path d={BROW_HAIR} className="rc-hair" stroke="var(--fur-light)" />
+                <path d="M30 104 C44 98 62 112 84 110 L96 126 C78 134 50 130 34 118Z M170 104 C156 98 138 112 116 110 L104 126 C122 134 150 130 166 118Z" fill={url('light')} />
+                <path d={CHEEK_HAIR} className="rc-hair" stroke="var(--fur-light)" />
+                <path d="M93 90 C88 76 70 70 56 78 C44 85 38 98 28 110 C40 116 54 115 64 110 C76 106 88 108 95 100Z M107 90 C112 76 130 70 144 78 C156 85 162 98 172 110 C160 116 146 115 136 110 C124 106 112 108 105 100Z" fill={url('dark')} />
+                <path d={MASK_HAIR} className="rc-hair" stroke="var(--fur-dark)" />
+                <path d="M100 30 C108 48 106 74 104 92 L103 102 H97 L96 92 C94 74 92 48 100 30Z" className="rc-dark" opacity="0.7" />
                 <g data-p="eyesOpen">
-                  {EYES.map((x) => <ellipse key={x} cx={x} cy="89" rx="14.5" ry="15.5" fill={url('eye')} />)}
+                  {EYES.map((x) => <ellipse key={x} cx={x} cy="92" rx="9.6" ry="9.2" fill="#0b0809" />)}
                   <g data-p="pupils">
-                    {EYES.map((x) => <ellipse key={x} cx={x} cy="89.5" rx="12.8" ry="13.8" fill={url('iris')} />)}
+                    {EYES.map((x) => <ellipse key={x} cx={x} cy="92" rx="8" ry="7.8" fill={url('iris')} />)}
                   </g>
                   {EYES.map((x) => (
                     <g key={x} fill="#fff">
-                      <ellipse cx={x - 4.5} cy="83" rx="5" ry="4.3" transform={`rotate(-30 ${x - 4.5} 83)`} />
-                      <circle cx={x + 5} cy="93.5" r="2.1" opacity="0.9" />
-                      <circle cx={x - 3} cy="96" r="1.1" opacity="0.7" />
+                      <circle cx={x - 2.8} cy="88.8" r="2.4" />
+                      <circle cx={x + 3.2} cy="95" r="1.1" opacity="0.7" />
                     </g>
                   ))}
                 </g>
                 <g data-p="eyesHappy" className="rc-happy" style={{ display: 'none' }}>
-                  <path d="M59 93 Q71 78 83 93" />
-                  <path d="M117 93 Q129 78 141 93" />
+                  <path d="M64 95 Q73 84 82 95" />
+                  <path d="M118 95 Q127 84 136 95" />
                 </g>
-
-                <g data-p="blush" opacity="0.6">
-                  <ellipse cx="56" cy="113" rx="13" ry="8" fill={url('pink')} />
-                  <ellipse cx="144" cy="113" rx="13" ry="8" fill={url('pink')} />
+                <g data-p="blush" opacity="0.15">
+                  <ellipse cx="54" cy="113" rx="11" ry="7" fill={url('pink')} />
+                  <ellipse cx="146" cy="113" rx="11" ry="7" fill={url('pink')} />
                 </g>
-
                 {/* the muzzle sticks out, so it slides further than the face when the head turns */}
                 <g data-p="muzzle">
-                  <ellipse cx="101" cy="113" rx="24" ry="15" fill={url('soft')} opacity="0.6" />
-                  <ellipse cx="100" cy="110" rx="21" ry="15" fill={url('light')} />
-                  <path d="M100 107.5 C95 106.5 92 103 93 100.5 C94.5 97.5 105.5 97.5 107 100.5 C108 103 105 106.5 100 107.5Z" fill="#17131a" />
-                  <ellipse cx="97.5" cy="100.8" rx="3" ry="1.4" fill="#fff" opacity="0.8" />
-                  <path data-p="smile" d="M92.5 111 Q96.5 116 100 111.5 Q103.5 116 107.5 111" className="rc-mouth" />
-                  <path data-p="grin" d="M91 110 Q100 113 109 110 Q108.5 122 100 122 Q91.5 122 91 110Z" fill="#8a1f3a" style={{ display: 'none' }} />
-                  <path data-p="pucker" d="M100 121 C94 116 94 111 97.5 111 C99 111 100 112.5 100 113.5 C100 112.5 101 111 102.5 111 C106 111 106 116 100 121Z" fill="#ff4f7d" style={{ display: 'none' }} />
+                  <ellipse cx="101" cy="115" rx="25" ry="16" fill={url('soft')} opacity="0.6" />
+                  <ellipse cx="100" cy="112" rx="21" ry="16" fill={url('light')} />
+                  <path d={MUZZLE_HAIR} className="rc-hair" stroke="var(--fur-light)" />
+                  <path d="M96 92 H104 L106 102 H94Z" className="rc-dark" opacity="0.55" />
+                  <path d="M100 111.5 C94 111 89 106 90 102.5 C92 98 108 98 110 102.5 C111 106 106 111 100 111.5Z" fill="#141014" />
+                  <ellipse cx="96.5" cy="101.8" rx="3.6" ry="1.5" fill="#fff" opacity="0.55" />
+                  <path d="M80 112 L52 108 M80 116 L54 119 M120 112 L148 108 M120 116 L146 119" className="rc-whisker" />
+                  <path data-p="smile" d="M100 111.5 V116 M92.5 116 Q96.5 120 100 116 Q103.5 120 107.5 116" className="rc-mouth" />
+                  <path data-p="grin" d="M91 115 Q100 118 109 115 Q108.5 127 100 127 Q91.5 127 91 115Z" fill="#8a1f3a" style={{ display: 'none' }} />
+                  <path data-p="pucker" d="M100 124 C94 119 94 114 97.5 114 C99 114 100 115.5 100 116.5 C100 115.5 101 114 102.5 114 C106 114 106 119 100 124Z" fill="#ff4f7d" style={{ display: 'none' }} />
                 </g>
               </g>
             </g>

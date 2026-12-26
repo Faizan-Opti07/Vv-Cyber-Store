@@ -81,7 +81,7 @@ export function createRaccoon({ root, bubble, canvas }) {
   let blinkAt = 2;
   let life = 0;
   let stride = 0;
-  let size = 150;
+  let size = 92;
   let w = 0;
   let h = 0;
   let raf = 0;
@@ -92,7 +92,7 @@ export function createRaccoon({ root, bubble, canvas }) {
   const resize = () => {
     w = window.innerWidth;
     h = window.innerHeight;
-    size = w < 640 ? 92 : 144;
+    size = w < 640 ? 64 : 92;
     root.style.setProperty('--rc-size', `${size}px`);
     hearts.resize();
   };
@@ -243,7 +243,7 @@ export function createRaccoon({ root, bubble, canvas }) {
     show(p.pucker, state === 'kiss');
     show(p.grin, state === 'dance' || state === 'jump');
     show(p.smile, state === 'idle' || state === 'run');
-    p.blush.setAttribute('opacity', state === 'kiss' ? 1 : state === 'dance' ? 0.8 : 0.6);
+    p.blush.setAttribute('opacity', state === 'kiss' ? 0.9 : state === 'dance' ? 0.4 : 0.15);
     const ex = cursor.x - pos.x;
     const ey = cursor.y - (pos.y - size * 0.6);
     const ed = Math.hypot(ex, ey) || 1;

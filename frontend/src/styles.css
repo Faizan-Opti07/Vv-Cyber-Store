@@ -775,6 +775,10 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.05; letter-spacing: -0.03em; }
 .rc-toes { stroke: #000; stroke-width: 1.8; opacity: 0.4; }
 .rc-happy { stroke: #fff; stroke-width: 5; }
 .rc-mouth { stroke: #101116; stroke-width: 2.4; }
+.rc-hair, .rc-whisker, .rc-rim { fill: none; stroke-linecap: round; }
+.rc-hair { stroke-width: 1.1; }
+.rc-whisker { stroke: #fff; stroke-width: 0.8; opacity: 0.75; }
+.rc-rim { stroke: var(--fur-light); stroke-width: 4; }
 
 /* Above the page and header, below the bag and checkout so he never covers a form. The hearts fly over everything but the crash screen. */
 .pet { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 45; pointer-events: none; will-change: transform; }

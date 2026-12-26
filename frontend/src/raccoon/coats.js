@@ -1,6 +1,6 @@
 // Fur colours. fur = main coat, dark = mask, paws and tail rings, light = muzzle, brows and belly.
 export const COATS = [
-  { id: 'classic', label: 'Trash Panda', fur: '#8d93a1', dark: '#2b2e38', light: '#f3f1ea' },
+  { id: 'classic', label: 'Trash Panda', fur: '#8b847c', dark: '#1f1a19', light: '#f3efe8' },
   { id: 'midnight', label: 'Night Shift', fur: '#4a4f78', dark: '#171933', light: '#c9d2ff' },
   { id: 'ember', label: 'Red Panda', fur: '#d9652b', dark: '#4a1c12', light: '#ffe9d2' },
   { id: 'ice', label: 'Ice Cyber', fur: '#7fd0e8', dark: '#12405a', light: '#f2fdff' },
