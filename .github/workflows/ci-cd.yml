@@ -86,24 +86,36 @@ jobs:
           done
 
   deploy:
-    name: Deploy to Vercel
+    name: Deploy to Railway
     needs: images
-    # Off until the Vercel secrets are added and DEPLOY_ENABLED is set (see README.md)
+    # Off until the RAILWAY_TOKEN secret is added and DEPLOY_ENABLED is set (see README.md)
     if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment: production
     concurrency: deploy-production
     env:
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - name: Build the images on Vercel and release to production
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: npx --yes vercel@69 deploy --prod --yes --token="$VERCEL_TOKEN"
+      - name: Roll out the images this run published
+        run: |
+          npm install --global @railway/cli@5
+          for service in api web; do
+            railway redeploy --service "$service" --from-source --yes
+            sleep 15
+            for attempt in $(seq 1 40); do
+              status=$(railway deployment list --service "$service" --limit 1 --json | jq -r '.[0].status')
+              echo "$service: $status"
+              case "$status" in
+                SUCCESS|SLEEPING) break ;;
+                FAILED|CRASHED) exit 1 ;;
+              esac
+              [ "$attempt" -lt 40 ] || exit 1
+              sleep 10
+            done
+          done
       - name: Smoke test the live site
         run: bash scripts/smoke.sh "${{ vars.PRODUCTION_URL }}"
