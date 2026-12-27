@@ -172,7 +172,7 @@ export default function App() {
       <TrackOrder open={trackOpen} onClose={closeTrack} />
       <Toasts />
       <Raccoon awake={booted} />
-      <CrashScreen armed={booted && !selected && !cartOpen && !checkoutOpen && !trackOpen} />
+      <CrashScreen />
       <Splash onDone={onBooted} />
     </>
   );

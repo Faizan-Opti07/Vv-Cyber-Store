@@ -4,13 +4,10 @@ import useLockBody from '../hooks/useLockBody';
 import { coatVars, DEFAULT_PREFS } from '../raccoon/coats';
 import RaccoonArt from './RaccoonArt';
 
-const CRASH_AFTER_MS = 7000; // counted from the moment the shopper is just browsing
-const RETRY_MS = 3000;
 const TREMOR_MS = 900;
 const LINE_MS = 260;
 const STEP_MS = 420;
 const OFF_MS = 800;
-const SEEN_KEY = 'void-crash-seen';
 
 const LOG = [
   ['    0.000000', '', 'VOID-OS 6.6.0-void booted, all systems smug'],
@@ -24,18 +21,16 @@ const LOG = [
 const BOOT = ['Splicing the cable', 'Re-sealing the event horizon', 'Restoring your bag', 'Confiscating the snacks'];
 
 /**
- * Fake kernel panic, played once per visit. The page shakes, Bandit is caught with the network cable, and
+ * Fake kernel panic, started only by "Do not press" in the footer. The page shakes, Bandit is caught with the network cable, and
  * plugging it back in reboots the store. Nothing is actually broken.
- * `armed` is false while the shopper is busy (splash, bag, checkout, product view), so it never interrupts them.
  */
-export default function CrashScreen({ armed }) {
+export default function CrashScreen() {
   const [phase, setPhase] = useState('idle'); // idle | tremor | panic | boot | off
   const [lines, setLines] = useState(0);
   const [step, setStep] = useState(0);
   const cameFrom = useRef(null);
 
   const crash = useCallback(() => {
-    sessionStorage.setItem(SEEN_KEY, '1');
     setLines(0);
     setStep(0);
     setPhase((p) => {
@@ -48,19 +43,6 @@ export default function CrashScreen({ armed }) {
   const skip = useCallback(() => setPhase((p) => (p === 'panic' || p === 'boot' ? 'off' : p)), []);
 
   useEffect(() => on('crash', crash), [crash]);
-
-  // First crash of the visit. If someone is typing, wait and try again.
-  useEffect(() => {
-    if (!armed || sessionStorage.getItem(SEEN_KEY)) return undefined;
-    let timer;
-    const attempt = () => {
-      if (sessionStorage.getItem(SEEN_KEY)) return;
-      if (document.activeElement?.matches('input, textarea, select')) timer = setTimeout(attempt, RETRY_MS);
-      else crash();
-    };
-    timer = setTimeout(attempt, CRASH_AFTER_MS);
-    return () => clearTimeout(timer);
-  }, [armed, crash]);
 
   useEffect(() => {
     if (phase === 'tremor') {
